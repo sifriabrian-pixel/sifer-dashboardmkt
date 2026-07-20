@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sifer · Meta Ads</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.9.0/dist/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="login-screen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-dot"></div>
+      <span class="logo-text">Sifer</span>
+    </div>
+    <p class="login-sub">Meta Ads Manager</p>
+    <div class="login-field">
+      <label>Clave de acceso</label>
+      <input type="password" id="login-key" placeholder="Ingresá tu clave" autocomplete="current-password">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Ingresar</button>
+    <p class="login-error" id="login-error"></p>
+  </div>
+</div>
+
+<div id="app" style="display:none;">
+
+  <nav class="navbar">
+    <div class="navbar-left">
+      <div class="logo-dot"></div>
+      <span class="logo-text">Sifer <span class="logo-sub">· Meta Ads</span></span>
+    </div>
+    <div class="navbar-right">
+      <div class="conn-status" id="conn-status">
+        <div class="conn-dot"></div>
+        <span>Conectado</span>
+      </div>
+      <button class="btn-icon" onclick="loadAll()" title="Actualizar">
+        <i class="ti ti-refresh"></i>
+      </button>
+      <button class="btn-secondary" onclick="triggerWeeklyReport()">
+        <i class="ti ti-file-text"></i> Reporte semanal
+      </button>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <div class="metrics-grid">
+      <div class="mcard">
+        <div class="mcard-label">Cuentas activas</div>
+        <div class="mcard-value" id="m-accs">—</div>
+        <div class="mcard-sub">con acceso</div>
+      </div>
+      <div class="mcard">
+        <div class="mcard-label">Campañas activas</div>
+        <div class="mcard-value" id="m-camps">—</div>
+        <div class="mcard-sub">corriendo ahora</div>
+      </div>
+      <div class="mcard">
+        <div class="mcard-label">Alertas</div>
+        <div class="mcard-value red" id="m-alerts">—</div>
+        <div class="mcard-sub">requieren atención</div>
+      </div>
+      <div class="mcard">
+        <div class="mcard-label">Opp. score</div>
+        <div class="mcard-value" id="m-score">—</div>
+        <div class="mcard-sub">cuenta seleccionada</div>
+      </div>
+    </div>
+
+    <div id="alert-container"></div>
+
+    <div class="view-tabs">
+      <button class="view-tab active" onclick="switchView('campaigns', this)">
+        <i class="ti ti-list"></i> Por campaña
+      </button>
+      <button class="view-tab" onclick="switchView('compare', this)">
+        <i class="ti ti-layout-columns"></i> Comparar clientes
+      </button>
+    </div>
+
+    <div id="view-campaigns">
+      <div class="section-label">Cuenta publicitaria</div>
+      <div class="acc-tabs" id="acc-tabs"></div>
+
+      <div class="priority-bar">
+        <div class="priority-info">
+          <i class="ti ti-sparkles" style="color:#185FA5;"></i>
+          <span>Análisis IA activo solo para campañas prioritarias — ahorrá tokens</span>
+        </div>
+        <button class="btn-icon-sm" onclick="openPriorityModal()">
+          <i class="ti ti-settings"></i> Configurar
+        </button>
+      </div>
+
+      <div class="section-label">Campañas</div>
+      <div id="camp-container">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <span>Conectando con Meta Ads...</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-compare" style="display:none;">
+      <div class="section-label">Vista comparativa de clientes</div>
+      <div id="compare-container">
+        <div class="loading-state"><div class="spinner"></div><span>Cargando...</span></div>
+      </div>
+    </div>
+
+  </main>
+
+</div>
+
+<div id="priority-modal" class="modal-overlay" style="display:none;">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span class="modal-title">Campañas prioritarias</span>
+      <button class="btn-icon" onclick="closePriorityModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <p class="modal-desc">Las campañas marcadas como prioritarias generan análisis IA automáticamente al expandirlas. Las demás solo muestran métricas — el análisis IA queda disponible bajo demanda.</p>
+    <div id="priority-list"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closePriorityModal()">Cerrar</button>
+      <button class="btn-primary" onclick="savePriorities()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div id="report-modal" class="modal-overlay" style="display:none;">
+  <div class="modal-card modal-wide">
+    <div class="modal-header">
+      <span class="modal-title">Reporte semanal</span>
+      <button class="btn-icon" onclick="document.getElementById('report-modal').style.display='none'"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="report-content" class="report-body">
+      <div class="loading-state"><div class="spinner"></div><span>Generando reporte...</span></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="copyReport()"><i class="ti ti-copy"></i> Copiar</button>
+      <button class="btn-icon" onclick="document.getElementById('report-modal').style.display='none'">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

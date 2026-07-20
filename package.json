@@ -1,0 +1,12 @@
+{
+  "name": "pulsetrack-dashboard",
+  "version": "1.0.0",
+  "description": "PulseTrack Meta Ads Dashboard",
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "echo 'Static build'"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.24.0"
+  }
+}
