@@ -27,7 +27,7 @@ async function verifyAndLoad(key) {
       return;
     }
     showApp();
-    processAccounts(r.accounts || []);
+    processAccounts(r.accounts || [], r.error);
   } catch (e) {
     document.getElementById('login-error').textContent = 'Error de conexión.';
   }
@@ -67,10 +67,10 @@ async function loadAll() {
   document.getElementById('acc-tabs').innerHTML = '';
   document.getElementById('camp-container').innerHTML = loadingHTML('Conectando con Meta Ads...');
   const r = await api('get_accounts');
-  processAccounts(r.accounts || []);
+  processAccounts(r.accounts || [], r.error);
 }
 
-function processAccounts(accounts) {
+function processAccounts(accounts, error) {
   allAccounts = accounts;
   document.getElementById('m-accs').textContent = allAccounts.length;
 
@@ -79,7 +79,7 @@ function processAccounts(accounts) {
       <div class="empty-state">
         <div class="empty-icon"><i class="ti ti-plug"></i></div>
         <div class="empty-title">Sin cuentas vinculadas</div>
-        <div class="empty-sub">El token de Meta no tiene acceso a cuentas publicitarias.<br>Verificá que el token tenga los permisos ads_read y business_management.</div>
+        <div class="empty-sub">${error ? 'Error de Meta: ' + error : 'El token de Meta no tiene acceso a cuentas publicitarias.<br>Verificá que el token tenga los permisos ads_read y business_management.'}</div>
       </div>`;
     return;
   }
