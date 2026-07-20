@@ -177,7 +177,7 @@ function renderCampList(camps, accId) {
     const card = document.createElement('div');
     card.className = 'camp-card' + (hasAlert ? ' has-alert' : '');
     card.innerHTML = `
-      <div class="camp-row" onclick="toggleCamp(this.parentElement,'${c.id}','${accId}',${JSON.stringify(c.name)},${JSON.stringify(c.status)},${JSON.stringify(c.objective || '')},${isPriority})">
+      <div class="camp-row">
         <div class="status-dot ${statusClass}"></div>
         <div class="camp-info">
           <div class="camp-name">${c.name} ${isPriority ? '<span class="pill pill-blue" style="font-size:9px;vertical-align:middle;">Prioritaria</span>' : ''}</div>
@@ -234,13 +234,18 @@ function renderCampList(camps, accId) {
           <span class="ai-tag ${isPriority ? 'priority' : ''}">${isPriority ? '★ Prioritaria — IA automática' : 'Análisis IA'}</span>
           <div class="ai-text" id="ai-${c.id}">${isPriority ? 'Generando análisis...' : 'Hacé clic en "Analizar" para generar el análisis IA de esta campaña.'}</div>
           <div class="ai-btns">
-            ${!isPriority ? `<button class="ai-btn analyze-btn" onclick="analyzeManual('${c.id}','${accId}',${JSON.stringify(c.name)},${JSON.stringify(c.status)},${JSON.stringify(c.objective||'')})">Analizar esta campaña</button>` : ''}
-            <button class="ai-btn" onclick="askDeep(${JSON.stringify(c.name)})">Análisis profundo ↗</button>
-            <button class="ai-btn" onclick="askAudience(${JSON.stringify(c.name)})">Audiencia ↗</button>
-            <button class="ai-btn" onclick="askCreatives(${JSON.stringify(c.name)})">Creativos ↗</button>
+            ${!isPriority ? `<button class="ai-btn analyze-btn">Analizar esta campaña</button>` : ''}
+            <button class="ai-btn btn-deep">Análisis profundo ↗</button>
+            <button class="ai-btn btn-audience">Audiencia ↗</button>
+            <button class="ai-btn btn-creatives">Creativos ↗</button>
           </div>
         </div>
       </div>`;
+    card.querySelector('.camp-row').addEventListener('click', () => toggleCamp(card, c.id, accId, c.name, c.status, c.objective || '', isPriority));
+    card.querySelector('.analyze-btn')?.addEventListener('click', e => { e.stopPropagation(); analyzeManual(c.id, accId, c.name, c.status, c.objective || ''); });
+    card.querySelector('.btn-deep').addEventListener('click', e => { e.stopPropagation(); askDeep(c.name); });
+    card.querySelector('.btn-audience').addEventListener('click', e => { e.stopPropagation(); askAudience(c.name); });
+    card.querySelector('.btn-creatives').addEventListener('click', e => { e.stopPropagation(); askCreatives(c.name); });
     list.appendChild(card);
   });
   container.appendChild(list);
